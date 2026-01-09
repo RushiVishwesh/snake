@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: snake-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: snake
+      MYSQL_USER: snakeuser
+      MYSQL_PASSWORD: snakepass
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+
+  app:
+    build: .
+    container_name: snake-java-app
+    depends_on:
+      - mysql
+    restart: always
+
+volumes:
+  mysql_data:
+
