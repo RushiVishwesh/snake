@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snake-app
+  namespace: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: snake
+  template:
+    metadata:
+      labels:
+        app: snake
+    spec:
+      nodeSelector:
+        role: snake-worker
+      containers:
+      - name: snake
+        image: your-dockerhub-username/snake-app:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_HOST
+          value: mysql
+        - name: DB_USER
+          value: root
+        - name: DB_PASSWORD
+          value: root
+        - name: DB_NAME
+          value: snake_db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: snake-service
+  namespace: app
+spec:
+  type: NodePort
+  selector:
+    app: snake
+  ports:
+  - port: 80
+    targetPort: 8080
+    nodePort: 30007
